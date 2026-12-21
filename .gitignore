@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+.env*
+*.log
+
+# Private server notes (access details) — never commit
+docs/SERVER_PRIVATE.md
+
+# Client data (now in the backend's database and storage) — never commit, this repository is public
+data/snapshot.json
+data/reports/
