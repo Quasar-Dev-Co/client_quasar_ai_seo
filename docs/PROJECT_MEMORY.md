@@ -44,7 +44,7 @@ The shared memory for this project: what it is, what has been done, every decisi
 - `components/dashboard.jsx` — app shell: sidebar, topbar, period + language switches, site switcher popover, bottom nav (mobile), toast, request modal; registers the service worker.
 - `components/views.jsx` — all pages: Overview, Results (Google / AI tabs), Content (scheduled / published), Improvements (fixes), Questions (threads), Websites, RequestModal.
 - `components/chart.jsx` — Chart.js combo chart with the original options (`beginAtZero: true` is required — Chart.js 4.6 otherwise starts mixed bar charts above 0).
-- `components/icons.jsx` — the original 24×24 stroke icon set (+ download, share, plusSquare, wifiOff added for the PWA).
+- `components/icons.jsx` — `<Icon name="…" />` over **Lucide** (`lucide-react`, the same icons as the main app). Add a name to the list there to use a new icon.
 - `components/pwa.jsx` — service-worker registration (production only; unregisters in dev), install button/card, iPhone/Mac install guide, offline notice.
 - `components/providers.jsx` — Redux provider; saves login, choices and the last numbers of the chosen website in `localStorage` (`quasar-portal-v2`); loads data on sign-in, website switch and return to the tab.
 - `components/auth.jsx` — `/login` (with "forgot password") and `/set-password#<token>` (invite and reset links).
@@ -119,6 +119,9 @@ Owner: make a link in the main dashboard, email it to the customer, the customer
 Owner: links must always carry the website's id from the database.
 - Addresses are now `/<PortalSite.id>/<page>` (see §4). The backend's `/me` and `/sites/:key` use that id; the slug still works for older copies of the portal.
 - Tested in a browser: link → `/<id>`, every menu link, reload, old `/content`, an unknown id, `/team` for a client, `/<id>/nope` (404), signed out → login with `next`.
+
+### 2026-12-22 — Lucide icons
+Owner: the icons looked bad; use Lucide like the main app. `components/icons.jsx` now maps every name to a Lucide icon, so no page changed. Checked: every page uses only Lucide icons, none empty or broken, phone size fits.
 
 ## 7. PWA facts to keep in mind
 

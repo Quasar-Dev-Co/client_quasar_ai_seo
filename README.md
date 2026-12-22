@@ -25,7 +25,7 @@ Clients get an invite link from the Team page. The team signs in with their supe
 
 Development and production builds use Webpack with a matching SWC WebAssembly fallback. Windows Application Control on this machine blocks the native SWC binary. `npm install` runs `scripts/prepare-swc.cjs` to place the fallback in Next.js's expected directory. Security settings are unchanged. A native compiler warning may still appear before the fallback loads. If dependencies are installed with scripts disabled, run `node scripts/prepare-swc.cjs` before building.
 
-Next.js, React, Redux Toolkit + React Redux, Chart.js, Radix Dialog and the IBM Plex Sans font via `next/font`.
+Next.js, React, Redux Toolkit + React Redux, Chart.js, Radix Dialog, Lucide icons and the IBM Plex Sans font via `next/font`.
 
 ### Design
 The UI follows the main app (quasaraiseo): IBM Plex Sans, neutral surfaces, flat cards, magenta `#D11F76`, light and dark theme. All colours are variables at the top of `app/globals.css`; charts read them too.
