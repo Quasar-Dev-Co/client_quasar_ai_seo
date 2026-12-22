@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { cn } from "@/lib/utils";
 import { request } from "@/lib/api";
 import { text } from "@/lib/data";
+import { nextPath } from "@/lib/paths";
 import { changeLang, signedIn, toggleTheme } from "@/features/portal";
 import { Icon } from "@/components/icons";
 
@@ -90,7 +91,7 @@ export function Login() {
   const { lang, token } = useSelector(s => s.portal), dispatch = useDispatch(), router = useRouter();
   const t = key => text(lang, key);
   const [mode, setMode] = useState("login"); // login, forgot, sent
-  useEffect(() => { if (token) router.replace("/"); }, [token, router]);
+  useEffect(() => { if (token) router.replace(nextPath()); }, [token, router]);
 
   const login = useForm(async body => {
     try { dispatch(signedIn(await request("/auth/login", { method: "POST", body }))); } catch (e) { return authError(t, e, "auth.wrong"); }

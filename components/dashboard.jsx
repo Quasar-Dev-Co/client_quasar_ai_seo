@@ -13,21 +13,22 @@ import { Icon } from "@/components/icons";
 import { InstallButton, InstallCard, OfflineNote, registerServiceWorker, useOnline } from "@/components/pwa";
 import { Overview, Results, Content, Improvements, Questions, Websites, RequestModal } from "@/components/views";
 import { Team } from "@/components/team";
+import { OTHER_PAGES, pagePath } from "@/lib/paths";
 
 // The sidebar, in the same groups-with-a-hint layout as the main app. Phones show the first five as a bottom bar.
 const NAV = [["overview", "home"], ["results", "chart", "numbers"], ["content", "news", "work"], ["fixes", "wrench", "work"], ["comments", "chat", "contact"]];
 const TEAM_NAV = [["websites", "grid", "manage"], ["team", "users", "manage"]];
 const PAGES = { overview: Overview, results: Results, content: Content, fixes: Improvements, comments: Questions, websites: Websites, team: Team };
-const WITHOUT_SITE = ["team", "websites"];
-const href = id => (id === "overview" ? "/" : "/" + id);
+const WITHOUT_SITE = OTHER_PAGES;
 const noop = () => () => {};
 const useHour = () => useSyncExternalStore(noop, () => new Date().getHours(), () => 12);
 
-export function Dashboard({ section }) {
+export function Dashboard({ section, siteKey }) {
   const state = useSelector(s => s.portal), dispatch = useDispatch(), router = useRouter();
   const { lang, period, siteId, hydrated, token, user, sites, problem, theme } = state;
   const chosen = sites.find(s => s.id === siteId), site = state.pages[siteId];
   const isTeam = user?.role === "team", visitor = byLink(user);
+  const href = id => pagePath(siteId, id);
   const nav = isTeam ? [...NAV, ...TEAM_NAV] : NAV;
   const groupOf = id => [...NAV, ...TEAM_NAV].find(x => x[0] === id)?.[2];
   const [passwordOpen, setPasswordOpen] = useState(false);
@@ -66,9 +67,18 @@ export function Dashboard({ section }) {
   useEffect(() => { registerServiceWorker(); }, []);
   // Only for people who are signed in; the Team page only for the team.
   useEffect(() => {
-    if (hydrated && !token) router.replace(state.linkEnded ? "/open" : "/login");
-    else if (user && !isTeam && section === "team") router.replace("/");
-  }, [hydrated, token, user, isTeam, section, router, state.linkEnded]);
+    if (hydrated && !token) {
+      const here = window.location.pathname;
+      router.replace(state.linkEnded ? "/open" : here === "/" ? "/login" : "/login?next=" + encodeURIComponent(here));
+    } else if (user && !isTeam && section === "team") router.replace(pagePath(siteId));
+  }, [hydrated, token, user, isTeam, section, router, state.linkEnded, siteId]);
+  // The website in the address is the one shown. No id, or one this person may not see: go to the chosen website's address.
+  useEffect(() => {
+    if (!hydrated || !token || WITHOUT_SITE.includes(section)) return;
+    const allowed = sites.some(s => s.id === siteKey);
+    if (siteKey && (allowed || !state.known)) { if (siteKey !== siteId) dispatch(setSite(siteKey)); }
+    else if (state.known && siteId) router.replace(pagePath(siteId, section));
+  }, [hydrated, token, section, siteKey, siteId, sites, state.known, dispatch, router]);
 
   const togglePop = (kind, width) => e => {
     const r = e.currentTarget.getBoundingClientRect(), w = Math.min(width, window.innerWidth - 24);
@@ -78,7 +88,7 @@ export function Dashboard({ section }) {
   const chooseSite = id => {
     dispatch(setSite(id));
     setPop(null);
-    if (section === "websites") router.push("/");
+    router.push(pagePath(id, WITHOUT_SITE.includes(section) ? "overview" : section));
   };
 
   const ctx = {
@@ -123,7 +133,7 @@ export function Dashboard({ section }) {
       <title>{`${section !== "team" && chosen?.name || t("nav." + section)} · QuasarAISEO Visibility`}</title>
       <div className={cn("app", !token && "loading")}>
         <aside className="sidebar" aria-label={lang === "nl" ? "Navigatie" : "Navigation"}>
-          <Link className="brand" href="/">
+          <Link className="brand" href={href("overview")}>
             <span className="mark"><Image src="/assets/mark.png" alt="" width={24} height={24} priority /></span>
             <span><b>Quasar AI SEO</b><small>{t("brand.tag")}</small></span>
           </Link>

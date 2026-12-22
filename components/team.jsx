@@ -5,6 +5,7 @@ import { daysAgo, domainOf, initials } from "@/lib/data";
 import { call, load, setSite } from "@/features/portal";
 import { Icon } from "@/components/icons";
 import { FormModal } from "@/components/form-modal";
+import { pagePath } from "@/lib/paths";
 
 /* The Team page: only for super users of the main Quasar AI SEO app. */
 
@@ -98,7 +99,7 @@ export function Team(c) {
           {data.sites.map(s => (
             <Row key={s.id} title={s.name} sub={[domainOf(s.url), s.waitingForClient > 0 && t("team.waitClient", { n: s.waitingForClient }), !s.gscSiteUrl && t("team.noGoogle")].filter(Boolean).join(" · ")}
               badge={!s.active ? <span className="badge low">{t("team.off")}</span> : s.waitingForUs > 0 && <span className="badge new">{t("team.waitUs", { n: s.waitingForUs })}</span>}>
-              {s.active && <Mini ic="eye" label={t("team.open")} onClick={() => { dispatch(setSite(s.slug)); router.push(s.waitingForUs ? "/comments" : "/"); }} />}
+              {s.active && <Mini ic="eye" label={t("team.open")} onClick={() => { dispatch(setSite(s.id)); router.push(pagePath(s.id, s.waitingForUs ? "comments" : "overview")); }} />}
               <button className={cn("btn sm", managed === s.slug && "primary")} onClick={() => setManaged(m => (m === s.slug ? null : s.slug))}><Icon name="pencil" /> {t("team.manage")}</button>
             </Row>
           ))}

@@ -38,7 +38,7 @@ The shared memory for this project: what it is, what has been done, every decisi
 ## 4. Code map
 
 - `app/layout.jsx` — font, metadata (incl. Apple web-app tags), theme colour, and a tiny script that sets the dark theme before the first paint.
-- `app/page.jsx`, `app/[section]/page.jsx` — routes: `/` (overview), `/results`, `/content`, `/fixes`, `/comments`, `/websites`; anything else → 404. Static params generated.
+- `app/page.jsx`, `app/[section]/page.jsx`, `app/[section]/[page]/page.jsx` — routes. Every page of a website has its database id (`PortalSite.id`) in the address: `/<id>` (overview), `/<id>/results`, `/<id>/content`, `/<id>/fixes`, `/<id>/comments`. `/websites` and `/team` have no id. Old addresses (`/`, `/results`, …) and ids the person may not see move to the chosen website's address. Not signed in → `/login?next=<address>`, back there after signing in. Helpers in `lib/paths.js`.
 - `app/globals.css` — all styles, rewritten 2026-12-21. Colours are variables at the top; `html.dark` overrides them for the dark theme.
 - `app/manifest.js` — web app manifest (served at `/manifest.webmanifest`).
 - `components/dashboard.jsx` — app shell: sidebar, topbar, period + language switches, site switcher popover, bottom nav (mobile), toast, request modal; registers the service worker.
@@ -114,6 +114,11 @@ Owner: make a link in the main dashboard, email it to the customer, the customer
 - Backend: `portal.links.ts` (`/api/client-links` for admins, `POST /api/portal/auth/open`), table `PortalLink`. The secret is calculated from the id, not stored. On/off and end date are checked on every request.
 - These visitors can do what a client with a login can (ask questions, approve articles), for that one website only.
 - Emails are refused while `PORTAL_URL` is a localhost address. Logins with a password still work as before.
+
+### 2026-12-22 — website id in every address
+Owner: links must always carry the website's id from the database.
+- Addresses are now `/<PortalSite.id>/<page>` (see §4). The backend's `/me` and `/sites/:key` use that id; the slug still works for older copies of the portal.
+- Tested in a browser: link → `/<id>`, every menu link, reload, old `/content`, an unknown id, `/team` for a client, `/<id>/nope` (404), signed out → login with `next`.
 
 ## 7. PWA facts to keep in mind
 

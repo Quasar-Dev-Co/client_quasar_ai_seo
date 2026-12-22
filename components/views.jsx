@@ -8,6 +8,7 @@ import { daysAgo, domainOf, initials, inWindow, localeOf, periods } from "@/lib/
 import { approve, addThread, load, reply, setStatus, setSite, setOpenThread } from "@/features/portal";
 import { Icon } from "@/components/icons";
 import { ComboChart } from "@/components/chart";
+import { pagePath } from "@/lib/paths";
 
 /* ---------- small components ---------- */
 /** Renders a translation that marks emphasis with <b>…</b>, without injecting HTML. */
@@ -97,11 +98,11 @@ export function Overview(c) {
       </div>
       <div className="grid g-2 mt">
         <div className="card">
-          <CardH title={t("done.title")} right={<AllLink c={c} to="/fixes" />} />
+          <CardH title={t("done.title")} right={<AllLink c={c} to={pagePath(c.state.siteId, "fixes")} />} />
           {done.length ? <ul className="checklist">{done.map(i => <li key={i.id}><Icon name="check" /><span>{l(i.title)}</span></li>)}</ul> : <div className="empty-s">{t("done.empty")}</div>}
         </div>
         <div className="card">
-          <CardH title={t("next.title")} right={<AllLink c={c} to="/content" />} />
+          <CardH title={t("next.title")} right={<AllLink c={c} to={pagePath(c.state.siteId, "content")} />} />
           <div>
             {next.length === 0 && <div className="empty-s">{t("next.empty")}</div>}
             {next.map(x => <div key={x.id} className="li"><DateBox c={c} date={x.date} /><div className="body"><div className="t">{x.title}</div><div className="s">{t("kind." + x.kind)}</div></div></div>)}
@@ -467,7 +468,7 @@ export function RequestModal(c) {
     try {
       await dispatch(addThread(site.id, { type: kind, title: title.trim(), text: msg.trim(), linked: request.linked ? request.title : null }));
       close();
-      router.push("/comments");
+      router.push(pagePath(site.id, "comments"));
       toast(t(isTeam ? "team.saved" : "com.sent"));
     } catch (e2) {
       setErr(t(e2.status === 0 ? "err.offline" : "err.generic"));
@@ -517,7 +518,7 @@ export function Websites({ site, sites, dispatch, router, t, nf }) {
   return (
     <div className="grid g-3">
       {sites.map(p => (
-        <button key={p.id} className={cn("card site-card", p.id === site?.id && "current")} onClick={() => { dispatch(setSite(p.id)); router.push("/"); }}>
+        <button key={p.id} className={cn("card site-card", p.id === site?.id && "current")} onClick={() => { dispatch(setSite(p.id)); router.push(pagePath(p.id)); }}>
           <div className="top"><div className="avatar site lg">{initials(p.name)}</div><div style={{ minWidth: 0 }}><div className="n">{p.name}</div><div className="d">{domainOf(p.url)}</div></div></div>
           <div className="score">{nf(p.seen)}<small>{t("kpi.seen")} · 28 d</small></div>
         </button>
