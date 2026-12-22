@@ -13,7 +13,7 @@ The shared memory for this project: what it is, what has been done, every decisi
 - **Product:** the client portal of **QuasarAISEO** (GitHub org: Quasar-Dev-Co). Clients log in to see how their website is found in Google and in AI answers (GEO): results, content being published for them, SEO fixes, and a place to ask questions.
 - **Variant of the main app `quasaraiseo`:** same backend (`quasar-ai-seo-backend`), same database and same storage.
 - **Languages:** Dutch (default) and English, switchable in the UI. All UI texts are in `data/translations.json` (nl + en, same keys).
-- **Status (2026-12-21):** login, live data, questions, approvals, reports and a Team page all work against the backend, tested on the owner's PC. Not live yet (see §10).
+- **Status (2026-12-21):** login, live data, questions, approvals, reports and a Team page all work against the backend, tested on the owner's PC. Live at https://portal.quasarasoft.com since 2026-12-22.
 
 ## 2. Where things are
 
@@ -149,7 +149,8 @@ Tables in the main app's database, defined in `portal.tables.ts` of the backend.
 - [ ] Server security items: see `docs/SERVER_PRIVATE.md`.
 - [ ] Nightly database backups (pg_dump + cron, keep N days, ideally a copy off the server).
 - [x] Backend, login, per-client access, data import (2026-12-21).
-- [ ] Go live: put the new backend on the VPS with `PORTAL_URL` set (optional `PORTAL_TEAM_EMAIL` for an email on every new question), host this site (Vercel) with `NEXT_PUBLIC_API_URL`, add its domain.
+- [x] Live (2026-12-22): https://portal.quasarasoft.com on Vercel (`NEXT_PUBLIC_API_URL=https://api.seo.quasarasoft.com`), backend on the VPS with `PORTAL_URL` set, Client links page live in the main dashboard.
+- [ ] Optional: `PORTAL_TEAM_EMAIL` on the backend, for an email on every new question.
 - [ ] Speed card on "Verbeteringen" is still an announcement; measuring needs a Google PageSpeed key.
 - [ ] A 1024×1024 logo for sharper app icons.
 
