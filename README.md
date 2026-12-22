@@ -49,11 +49,12 @@ Files involved:
 The service worker runs only in production (`npm run build` then `npm run start`) and needs HTTPS, except on localhost. In development it is switched off on purpose, so that stale cached files never get in the way.
 
 ## Routes
-- / or /overview — overview, report, KPI cards, charts
-- /results — Google and GEO results
-- /content — scheduled / published content, approval by the client
-- /fixes — SEO improvement history and detail
-- /comments — questions and requests between client and team
+Every page of a website has the website's id from the database in its address (`<id>` below). Older addresses without it, like `/results`, open the chosen website's page.
+- /<id> — overview, report, KPI cards, charts
+- /<id>/results — Google and GEO results
+- /<id>/content — scheduled / published content, approval by the client
+- /<id>/fixes — SEO improvement history and detail
+- /<id>/comments — questions and requests between client and team
 - /websites — website switcher
 - /team — websites, client logins, reports, improvements, articles and goals (team only)
 - /login, /set-password
