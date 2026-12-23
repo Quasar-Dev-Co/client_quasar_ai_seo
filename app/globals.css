@@ -512,6 +512,7 @@ html.dark .toast { background: #314158; }
 .auth-card .form-err:empty { margin-top: -18px; }
 .auth-card .btn.primary { min-height: 52px; border-radius: 14px; font-size: 15px; }
 .auth-card textarea { min-height: 96px; padding: 13px 15px; border-radius: 14px; font-size: 15px; }
+.auth-or { margin: 8px 0 0; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--ink); }
 .auth-card .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
 /* ---------- bottom bar (phones and tablets) ---------- */

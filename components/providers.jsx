@@ -1,14 +1,14 @@
 "use client";
 import { Provider } from "react-redux";
 import { useEffect, useState } from "react";
-import { STORAGE_KEY as KEY } from "@/lib/utils";
+import { APP_KEY, SESSION_KEY, STORAGE_KEY as KEY, isInstalledApp } from "@/lib/utils";
 import { makeStore, hydrate, load, persisted } from "@/features/portal";
 
 const FRESH_MS = 60_000;
 // Security: only the emailed link opens a website's results. The visit is kept in this tab only
 // (sessionStorage), so a new tab, window or browser start shows /enquiries again. Language, theme
-// and period are just preferences and stay in localStorage.
-const SESSION_KEY = KEY + "-session";
+// and period are just preferences and stay in localStorage. The installed app is the exception: it
+// keeps the visit (APP_KEY), because an app has no email link to open it with each time.
 const prefsOf = ({ lang, theme, period }) => ({ lang, theme, period });
 
 export function Providers({ children }) {
@@ -17,7 +17,9 @@ export function Providers({ children }) {
     let saved = {};
     try {
       // Never the login from localStorage: older versions kept it there for 30 days.
-      saved = { ...prefsOf(JSON.parse(localStorage.getItem(KEY) || "{}")), ...JSON.parse(sessionStorage.getItem(SESSION_KEY) || "{}") };
+      let visit = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "{}");
+      if (!visit.token && isInstalledApp()) visit = JSON.parse(localStorage.getItem(APP_KEY) || "{}");
+      saved = { ...prefsOf(JSON.parse(localStorage.getItem(KEY) || "{}")), ...visit };
       localStorage.removeItem("quasar-portal-v1"); // the prototype's sample data
     } catch { /* unreadable storage: start fresh */ }
 
@@ -32,6 +34,10 @@ export function Providers({ children }) {
         const kept = persisted(state);
         localStorage.setItem(KEY, JSON.stringify(prefsOf(kept)));
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(kept));
+        if (isInstalledApp()) {
+          if (kept.token) localStorage.setItem(APP_KEY, JSON.stringify(kept));
+          else localStorage.removeItem(APP_KEY); // the link ended: the app shows /enquiries too
+        }
       } catch { /* private mode */ }
       const now = state.token ? state.user.id : null;
       // The first load picks a website itself (from none to one); that is not a new choice.

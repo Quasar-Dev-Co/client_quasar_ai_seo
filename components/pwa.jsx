@@ -3,6 +3,7 @@ import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Icon } from "@/components/icons";
+import { APP_KEY, SESSION_KEY } from "@/lib/utils";
 
 /* ---------- service worker ---------- */
 export function registerServiceWorker() {
@@ -16,6 +17,10 @@ export function registerServiceWorker() {
 }
 
 /* ---------- install state ---------- */
+// The new app window starts without this tab's visit: hand it over, so the app opens the results directly.
+// (iPhone and Mac Safari keep app storage apart; there the app asks for the link once instead.)
+function keepForApp() { try { const visit = sessionStorage.getItem(SESSION_KEY); if (visit && JSON.parse(visit).token) localStorage.setItem(APP_KEY, visit); } catch { /* private mode */ } }
+
 // Chrome, Edge and Android fire `beforeinstallprompt`; it can come before React mounts, so listen at module load.
 let deferred = null, installed = false, snap = null;
 const listeners = new Set();
@@ -25,14 +30,16 @@ function compute() {
   const ua = navigator.userAgent;
   const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const macSafari = !ios && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(ua);
+  const firefox = /Firefox|FxiOS/.test(ua), android = /Android/i.test(ua);
   const done = standalone || installed;
-  // Safari has no install prompt: those users get step-by-step instructions instead.
-  return { canPrompt: !!deferred && !done, manual: done || deferred ? null : ios ? "ios" : macSafari ? "mac" : null, standalone };
+  // Safari and Firefox have no install prompt: those users get step-by-step instructions instead.
+  const manual = done || deferred ? null : ios ? "ios" : macSafari ? "mac" : firefox ? (android ? "android" : "firefox") : null;
+  return { canPrompt: !!deferred && !done, manual, standalone };
 }
 const emit = () => { snap = compute(); listeners.forEach(l => l()); };
 if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; emit(); });
-  window.addEventListener("appinstalled", () => { deferred = null; installed = true; emit(); });
+  window.addEventListener("appinstalled", () => { keepForApp(); deferred = null; installed = true; emit(); });
 }
 const subscribe = l => { listeners.add(l); return () => listeners.delete(l); };
 export const useInstall = () => useSyncExternalStore(subscribe, () => (snap ??= compute()), () => SERVER);
@@ -40,10 +47,12 @@ export const useInstall = () => useSyncExternalStore(subscribe, () => (snap ??= 
 async function promptInstall() {
   if (!deferred) return false;
   const e = deferred;
+  keepForApp(); // before the app window opens
   e.prompt();
   const { outcome } = await e.userChoice;
   deferred = null;
   if (outcome === "accepted") installed = true;
+  else try { localStorage.removeItem(APP_KEY); } catch { /* private mode */ }
   emit();
   return outcome === "accepted";
 }
@@ -105,7 +114,12 @@ function Rich({ s }) {
   return s.split(/<b>(.*?)<\/b>/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
 }
 function InstallGuide({ mode, t, close }) {
-  const steps = mode === "mac" ? [["file", "install.mac.1"], ["plusSquare", "install.mac.2"]] : [["share", "install.ios.1"], ["plusSquare", "install.ios.2"], ["check", "install.ios.3"]];
+  const steps = {
+    mac: [["file", "install.mac.1"], ["plusSquare", "install.mac.2"]],
+    ios: [["share", "install.ios.1"], ["plusSquare", "install.ios.2"], ["check", "install.ios.3"]],
+    android: [["more", "install.android.1"], ["plusSquare", "install.android.2"]],
+    firefox: [["info", "install.firefox.1"], ["ext", "install.firefox.2"], ["download", "install.firefox.3"]],
+  }[mode] ?? [];
   return (
     <Dialog.Root open onOpenChange={v => { if (!v) close(); }}>
       <Dialog.Portal>
@@ -113,7 +127,7 @@ function InstallGuide({ mode, t, close }) {
           <Dialog.Content className="modal">
             <div className="modal-h">
               <Image src="/icons/icon-192.png" alt="" className="app-ic" width={40} height={40} />
-              <div><Dialog.Title asChild><h2>{t(mode === "mac" ? "install.mac.title" : "install.ios.title")}</h2></Dialog.Title><Dialog.Description asChild><p>{t("install.body")}</p></Dialog.Description></div>
+              <div><Dialog.Title asChild><h2>{t(`install.${mode}.title`)}</h2></Dialog.Title><Dialog.Description asChild><p>{t("install.body")}</p></Dialog.Description></div>
               <Dialog.Close className="x" aria-label={t("btn.close")}><Icon name="x" /></Dialog.Close>
             </div>
             <div className="modal-b">

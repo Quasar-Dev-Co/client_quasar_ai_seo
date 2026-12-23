@@ -5,7 +5,7 @@
 const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
 const PREFIX = "quasar-portal-";
 const CACHE = PREFIX + VERSION;
-const PAGES = ["/", "/results", "/content", "/fixes", "/comments", "/websites", "/login"];
+const PAGES = ["/", "/enquiries", "/open", "/results", "/content", "/fixes", "/comments", "/websites"];
 const FILES = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icon.png", "/apple-icon.png", "/assets/logo.png", "/assets/icon.png"];
 
 self.addEventListener("install", event => {

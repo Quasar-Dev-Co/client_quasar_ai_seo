@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
-import { cn } from "@/lib/utils";
+import { cn, isInstalledApp } from "@/lib/utils";
 import { request } from "@/lib/api";
 import { text } from "@/lib/data";
 import { NO_ACCESS_URL, nextPath } from "@/lib/paths";
@@ -95,7 +95,17 @@ export function NoAccess() {
   const ended = useSyncExternalStore(() => () => {}, () => new URLSearchParams(window.location.search).has("ended"), () => false);
   const t = (key, vars) => text(lang, key, vars);
   const [sentTo, setSentTo] = useState("");
+  // In the installed app there is no email link to tap: the customer pastes it once.
+  const app = useSyncExternalStore(() => () => {}, isInstalledApp, () => false);
+  const [linkError, setLinkError] = useState("");
   useEffect(() => { if (token && !ended) router.replace(nextPath()); }, [token, ended, router]);
+  const openPasted = e => {
+    e.preventDefault();
+    const secret = String(new FormData(e.currentTarget).get("link") || "").trim().split("#")[1] || "";
+    if (!/^[\w-]+\.[\w-]{20,}$/.test(secret)) return setLinkError(t("app.link.bad"));
+    // A full page load, so /open reads the secret after the # straight away.
+    window.location.assign(new URL("/open#" + secret, window.location.origin).href);
+  };
   const form = useForm(async body => {
     try {
       await request("/enquiries", { method: "POST", body: { ...body, lang } });
@@ -105,7 +115,17 @@ export function NoAccess() {
 
   if (sentTo) return <AuthCard title={t("enq.sent.title")} sub={t("enq.sent.body", { email: sentTo })} />;
   return (
-    <AuthCard title={t(ended ? "open.bad.title" : "enq.title")} sub={t(ended ? "enq.ended.sub" : "enq.sub")}>
+    <AuthCard title={t(app ? "app.title" : ended ? "open.bad.title" : "enq.title")} sub={t(app ? "app.sub" : ended ? "enq.ended.sub" : "enq.sub")}>
+      {app && <>
+        <form onSubmit={openPasted}>
+          <div className="field"><label htmlFor="e-link">{t("app.link")}</label>
+            <div className="auth-input"><Icon name="key" /><input id="e-link" name="link" type="url" inputMode="url" autoComplete="off" required placeholder={t("app.link.ph")} onChange={() => setLinkError("")} /></div>
+          </div>
+          <div className="form-err" role="alert">{linkError}</div>
+          <button className="btn primary" type="submit">{t("app.link.btn")} <Icon name="arrowR" /></button>
+        </form>
+        <p className="auth-or">{t("app.or")}</p>
+      </>}
       <form onSubmit={form.onSubmit}>
         <div className="field"><label htmlFor="e-name">{t("enq.name")}</label>
           <div className="auth-input"><Icon name="user" /><input id="e-name" name="name" autoComplete="name" maxLength={120} placeholder={t("enq.name.ph")} /></div>

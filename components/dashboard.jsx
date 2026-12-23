@@ -150,7 +150,7 @@ export function Dashboard({ section, siteKey }) {
           </nav>
           <div className="sidebar-foot">
             {report && <a className="side-link" href={report.file} target="_blank" rel="noopener noreferrer"><Icon name="file" /> {t("hero.btn")}</a>}
-            {!visitor && <InstallButton t={t} toast={toast} />}
+            <InstallButton t={t} toast={toast} />
             <div className="side-user">
               <div className="avatar">{initials(user?.name ?? "")}</div>
               <div><div className="n">{user?.name}</div><div className="d">{user?.email}</div></div>
@@ -172,7 +172,7 @@ export function Dashboard({ section, siteKey }) {
           </header>
           <main id="view" className="view" tabIndex={-1}>
             <OfflineNote t={t} />
-            {section === "overview" && hydrated && !visitor && <InstallCard t={t} toast={toast} />}
+            {section === "overview" && hydrated && <InstallCard t={t} toast={toast} />}
             {problem && site && online && <div className="demo-note" role="status"><Icon name="info" /> {t(problem === "offline" ? "err.offline" : "err.generic")}</div>}
             <header className="page-h">
               <div><h1>{title}</h1><p>{t("sub." + section)}{section === "overview" && site && <> · {t("updated", { date: dateLabel(lang, site.updated) })}</>}</p></div>

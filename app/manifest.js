@@ -11,6 +11,8 @@ export default function manifest() {
     scope: "/",
     display: "standalone",
     display_override: ["standalone", "minimal-ui"],
+    // A link from the email opens in the app that is already open, instead of a second window.
+    launch_handler: { client_mode: ["navigate-existing", "auto"] },
     orientation: "any",
     background_color: "#F5F7F9",
     theme_color: "#D11F76",
