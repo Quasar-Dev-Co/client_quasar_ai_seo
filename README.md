@@ -57,8 +57,8 @@ Every page of a website has the website's id from the database in its address (`
 - /<id>/comments — questions and requests between client and team
 - /websites — website switcher
 - /team — websites, client logins, reports, improvements, articles and goals (team only)
-- /login: for visitors without a link — no sign-in, a form to leave their details (an enquiry for the team)
-- /sign-in, /set-password: password sign-in for the team (not linked anywhere)
+- /login and /sign-in redirect to Enquiries in the main dashboard; so does anyone without a working link
+- /set-password
 
 ## Data
 Google numbers, ChatGPT visitors and articles are live. AI-answer figures come from the monthly report that the team adds. The last numbers are kept in the browser, so the app also opens without internet.

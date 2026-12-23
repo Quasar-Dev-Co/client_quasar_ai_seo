@@ -1,8 +1,14 @@
 // A new id per build: the service worker is registered as /sw.js?v=<id>, so each deploy refreshes the offline cache.
 const buildId = process.env.NEXT_PUBLIC_BUILD_ID || Date.now().toString(36);
 
+// /login and /sign-in are gone: anyone who opens them goes to Enquiries in the main dashboard.
+const NO_ACCESS_URL = (process.env.NEXT_PUBLIC_MAIN_APP_URL || "https://seo.quasarasoft.com").replace(/\/+$/, "") + "/enquiries";
+
 const config = {
   reactStrictMode: true,
+  async redirects() {
+    return ["/login", "/sign-in"].map(source => ({ source, destination: NO_ACCESS_URL, permanent: false }));
+  },
   env: { NEXT_PUBLIC_BUILD_ID: buildId },
   async headers() {
     return [

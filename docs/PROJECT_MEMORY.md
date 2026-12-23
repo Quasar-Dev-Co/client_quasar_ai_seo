@@ -126,6 +126,9 @@ Owner: the icons looked bad; use Lucide like the main app. `components/icons.jsx
 ### 2026-12-23 — No sign-in for visitors: enquiries
 Owner: someone without a link must not see a login, only that there is nothing for them, with a way to leave their email; it goes to our mailbox and to an Enquiries section in the main dashboard. `/login` now shows `NoAccess` (`components/auth.jsx`): name, email, website, message, plus a hidden bot field. An ended link (`/open`) shows the same form. Password sign-in for the team moved to `/sign-in`, linked from nowhere. Backend: `POST /api/portal/enquiries` (`portal.enquiries.ts`). Checked: form saves, thank-you page, deleted link ends the session right away, `/sign-in` still works.
 
+### 2026-12-23 — No portal pages for people without a link
+Owner changed it the same day: no form and no sign-in at all. `/login` and `/sign-in` redirect (next.config.mjs) to Enquiries in the main dashboard (`NO_ACCESS_URL` in `lib/paths.js`, `NEXT_PUBLIC_MAIN_APP_URL`, default https://seo.quasarasoft.com). Visitors without a session, and links that ended (`/open`), go there too. The backend enquiry endpoint stays but the portal no longer uses it.
+
 ## 7. PWA facts to keep in mind
 
 - Service worker runs **only in production** and only over **HTTPS** (localhost excepted). The site's real domain needs HTTPS for "install as app" to appear.

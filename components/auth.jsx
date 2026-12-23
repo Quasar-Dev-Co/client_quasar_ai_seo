@@ -1,13 +1,12 @@
 "use client";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { cn } from "@/lib/utils";
 import { request } from "@/lib/api";
 import { text } from "@/lib/data";
-import { nextPath } from "@/lib/paths";
+import { NO_ACCESS_URL } from "@/lib/paths";
 import { changeLang, signedIn, toggleTheme } from "@/features/portal";
 import { Icon } from "@/components/icons";
 
@@ -54,13 +53,6 @@ function AuthCard({ title, sub, children }) {
   );
 }
 
-function EmailField({ t }) {
-  return (
-    <div className="field"><label htmlFor="a-email">{t("auth.email")}</label>
-      <div className="auth-input"><Icon name="mail" /><input id="a-email" name="email" type="email" autoComplete="username" placeholder={t("auth.email.ph")} required /></div>
-    </div>
-  );
-}
 /** A password field with a button to show what was typed; `extra` goes next to the label. */
 function PasswordField({ t, name, label, autoComplete, extra }) {
   const [shown, setShown] = useState(false), id = "a-" + name;
@@ -87,75 +79,6 @@ function useForm(submit) {
   return { busy, error, onSubmit };
 }
 
-export function Login() {
-  const { lang, token } = useSelector(s => s.portal), dispatch = useDispatch(), router = useRouter();
-  const t = key => text(lang, key);
-  const [mode, setMode] = useState("login"); // login, forgot, sent
-  useEffect(() => { if (token) router.replace(nextPath()); }, [token, router]);
-
-  const login = useForm(async body => {
-    try { dispatch(signedIn(await request("/auth/login", { method: "POST", body }))); } catch (e) { return authError(t, e, "auth.wrong"); }
-  });
-  const forgot = useForm(async body => {
-    try { await request("/auth/forgot", { method: "POST", body }); setMode("sent"); } catch (e) { return authError(t, e, "auth.email.bad"); }
-  });
-  const form = mode === "login" ? login : forgot;
-  const back = <button type="button" className="btn ghost sm" onClick={() => setMode("login")}>{t("auth.back")}</button>;
-
-  if (mode === "sent") return <AuthCard title={t("auth.sent.title")} sub={t("auth.sent.body")}>{back}</AuthCard>;
-  return (
-    <AuthCard title={t(mode === "login" ? "auth.login.title" : "auth.forgot.title")} sub={t(mode === "login" ? "auth.login.sub" : "auth.forgot.sub")}>
-      <form key={mode} onSubmit={form.onSubmit}>
-        <EmailField t={t} />
-        {mode === "login" && <PasswordField t={t} name="password" label={t("auth.password")} autoComplete="current-password"
-          extra={<button type="button" className="btn ghost" onClick={() => setMode("forgot")}>{t("auth.forgot.link")}</button>} />}
-        <div className="form-err" role="alert">{form.error}</div>
-        <button className="btn primary" type="submit" disabled={form.busy}>{t(form.busy ? "auth.busy" : mode === "login" ? "auth.login.btn" : "auth.forgot.btn")} <Icon name="arrowR" /></button>
-      </form>
-      {mode === "forgot" && back}
-    </AuthCard>
-  );
-}
-
-/**
- * For everyone who opens the portal without a link: there is nothing to see, but they can leave their
- * details. The team gets them by email and under Enquiries in the main dashboard. `ended`: their link stopped working.
- */
-export function NoAccess({ ended = false }) {
-  const { lang, token } = useSelector(s => s.portal), router = useRouter();
-  const t = (key, vars) => text(lang, key, vars);
-  const [sentTo, setSentTo] = useState("");
-  useEffect(() => { if (token && !ended) router.replace(nextPath()); }, [token, ended, router]);
-  const form = useForm(async body => {
-    try {
-      await request("/enquiries", { method: "POST", body: { ...body, lang } });
-      setSentTo(String(body.email).trim());
-    } catch (e) { return e.status === 429 ? t("enq.slow") : authError(t, e, "auth.email.bad"); }
-  });
-
-  if (sentTo) return <AuthCard title={t("enq.sent.title")} sub={t("enq.sent.body", { email: sentTo })} />;
-  return (
-    <AuthCard title={t(ended ? "open.bad.title" : "enq.title")} sub={t(ended ? "enq.ended.sub" : "enq.sub")}>
-      <form onSubmit={form.onSubmit}>
-        <div className="field"><label htmlFor="e-name">{t("enq.name")}</label>
-          <div className="auth-input"><Icon name="user" /><input id="e-name" name="name" autoComplete="name" maxLength={120} placeholder={t("enq.name.ph")} /></div>
-        </div>
-        <EmailField t={t} />
-        <div className="field"><label htmlFor="e-site">{t("enq.website")}</label>
-          <div className="auth-input"><Icon name="globe" /><input id="e-site" name="website" autoComplete="url" maxLength={255} placeholder={t("enq.website.ph")} /></div>
-        </div>
-        <div className="field"><label htmlFor="e-msg">{t("enq.message")}</label>
-          <textarea id="e-msg" name="message" rows={3} maxLength={2000} placeholder={t("enq.message.ph")} />
-        </div>
-        {/* Never seen by people; bots fill it in and are ignored. */}
-        <input className="hp" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-        <div className="form-err" role="alert">{form.error}</div>
-        <button className="btn primary" type="submit" disabled={form.busy}>{t(form.busy ? "auth.busy" : "enq.btn")} <Icon name="send" /></button>
-      </form>
-    </AuthCard>
-  );
-}
-
 const subscribeHash = cb => { window.addEventListener("hashchange", cb); return () => window.removeEventListener("hashchange", cb); };
 
 /** Opened from the link in the results email: no login. The secret is after the #, like the password links. */
@@ -169,8 +92,11 @@ export function OpenLink() {
     e => setProblem(e.status === 400 ? "bad" : "offline"),
   ), [token, dispatch, router]);
   useEffect(() => { if (token) open(); }, [token, open]);
+  // No link, or one that ended: nothing to see here.
+  const ended = token === "" || problem === "bad";
+  useEffect(() => { if (ended) window.location.replace(NO_ACCESS_URL); }, [ended]);
 
-  if (token === "" || problem === "bad") return <NoAccess ended />;
+  if (ended) return <AuthCard title={t("open.title")} sub={t("auth.busy")} />;
   if (problem) return <AuthCard title={t("open.title")} sub={t("err.offline")}><button type="button" className="btn primary" onClick={() => { setProblem(null); open(); }}>{t("load.retry")}</button></AuthCard>;
   return <AuthCard title={t("open.title")} sub={t("auth.busy")} />;
 }
@@ -188,7 +114,7 @@ export function SetPassword() {
       router.replace("/");
     } catch (e) { return authError(t, e, "auth.link.bad"); }
   });
-  if (token.length < 20) return <AuthCard title={t("auth.set.title")} sub={t("auth.link.bad")}><Link className="btn ghost sm" href="/sign-in">{t("auth.back")}</Link></AuthCard>;
+  if (token.length < 20) return <AuthCard title={t("auth.set.title")} sub={t("auth.link.bad")}><a className="btn ghost sm" href={NO_ACCESS_URL}>{t("auth.back")}</a></AuthCard>;
   return (
     <AuthCard title={t("auth.set.title")} sub={t("auth.set.sub", { n: MIN_PASSWORD })}>
       <form onSubmit={form.onSubmit}>

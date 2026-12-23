@@ -13,7 +13,7 @@ import { Icon } from "@/components/icons";
 import { InstallButton, InstallCard, OfflineNote, registerServiceWorker, useOnline } from "@/components/pwa";
 import { Overview, Results, Content, Improvements, Questions, Websites, RequestModal } from "@/components/views";
 import { Team } from "@/components/team";
-import { OTHER_PAGES, pagePath } from "@/lib/paths";
+import { NO_ACCESS_URL, OTHER_PAGES, pagePath } from "@/lib/paths";
 
 // The sidebar, in the same groups-with-a-hint layout as the main app. Phones show the first five as a bottom bar.
 const NAV = [["overview", "home"], ["results", "chart", "numbers"], ["content", "news", "work"], ["fixes", "wrench", "work"], ["comments", "chat", "contact"]];
@@ -68,10 +68,10 @@ export function Dashboard({ section, siteKey }) {
   // Only for people who are signed in; the Team page only for the team.
   useEffect(() => {
     if (hydrated && !token) {
-      const here = window.location.pathname;
-      router.replace(state.linkEnded ? "/open" : here === "/" ? "/login" : "/login?next=" + encodeURIComponent(here));
+      // No working link: nothing to see here.
+      window.location.replace(NO_ACCESS_URL);
     } else if (user && !isTeam && section === "team") router.replace(pagePath(siteId));
-  }, [hydrated, token, user, isTeam, section, router, state.linkEnded, siteId]);
+  }, [hydrated, token, user, isTeam, section, router, siteId]);
   // The website in the address is the one shown. No id, or one this person may not see: go to the chosen website's address.
   useEffect(() => {
     if (!hydrated || !token || WITHOUT_SITE.includes(section)) return;
