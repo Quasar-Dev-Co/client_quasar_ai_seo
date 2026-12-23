@@ -128,6 +128,7 @@ Owner: someone without a link must not see a login, only that there is nothing f
 
 ### 2026-12-23 — No portal pages for people without a link
 Owner changed it the same day: no form and no sign-in at all. `/login` and `/sign-in` redirect (next.config.mjs) to Enquiries in the main dashboard (`NO_ACCESS_URL` in `lib/paths.js`, `NEXT_PUBLIC_MAIN_APP_URL`, default https://seo.quasarasoft.com). Visitors without a session, and links that ended (`/open`), go there too. The backend enquiry endpoint stays but the portal no longer uses it.
+Then corrected the same day: the owner wants it on the portal, not the dashboard. `/`, `/login` and `/sign-in` go to the portal's own `/enquiries` page (message + form, `NoAccess`); an ended link goes to `/enquiries?ended=1`. Someone with a working link who opens `/enquiries` is sent back to their results.
 
 ## 7. PWA facts to keep in mind
 

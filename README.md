@@ -57,7 +57,7 @@ Every page of a website has the website's id from the database in its address (`
 - /<id>/comments — questions and requests between client and team
 - /websites — website switcher
 - /team — websites, client logins, reports, improvements, articles and goals (team only)
-- /login and /sign-in redirect to Enquiries in the main dashboard; so does anyone without a working link
+- /enquiries: for anyone without a working link (/, /login and /sign-in go here): nothing to see yet, and a form whose details reach the team
 - /set-password
 
 ## Data

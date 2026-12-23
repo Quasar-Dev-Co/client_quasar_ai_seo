@@ -69,9 +69,9 @@ export function Dashboard({ section, siteKey }) {
   useEffect(() => {
     if (hydrated && !token) {
       // No working link: nothing to see here.
-      window.location.replace(NO_ACCESS_URL);
+      router.replace(state.linkEnded ? NO_ACCESS_URL + "?ended=1" : NO_ACCESS_URL);
     } else if (user && !isTeam && section === "team") router.replace(pagePath(siteId));
-  }, [hydrated, token, user, isTeam, section, router, siteId]);
+  }, [hydrated, token, user, isTeam, section, router, state.linkEnded, siteId]);
   // The website in the address is the one shown. No id, or one this person may not see: go to the chosen website's address.
   useEffect(() => {
     if (!hydrated || !token || WITHOUT_SITE.includes(section)) return;

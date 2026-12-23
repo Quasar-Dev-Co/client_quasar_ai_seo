@@ -511,6 +511,8 @@ html.dark .toast { background: #314158; }
 .auth-card .form-err:not(:empty) { padding: 12px 14px; border-radius: 12px; background: var(--red-tint); }
 .auth-card .form-err:empty { margin-top: -18px; }
 .auth-card .btn.primary { min-height: 52px; border-radius: 14px; font-size: 15px; }
+.auth-card textarea { min-height: 96px; padding: 13px 15px; border-radius: 14px; font-size: 15px; }
+.auth-card .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
 /* ---------- bottom bar (phones and tablets) ---------- */
 .bottomnav { display: none; }
