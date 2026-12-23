@@ -130,6 +130,9 @@ Owner: someone without a link must not see a login, only that there is nothing f
 Owner changed it the same day: no form and no sign-in at all. `/login` and `/sign-in` redirect (next.config.mjs) to Enquiries in the main dashboard (`NO_ACCESS_URL` in `lib/paths.js`, `NEXT_PUBLIC_MAIN_APP_URL`, default https://seo.quasarasoft.com). Visitors without a session, and links that ended (`/open`), go there too. The backend enquiry endpoint stays but the portal no longer uses it.
 Then corrected the same day: the owner wants it on the portal, not the dashboard. `/`, `/login` and `/sign-in` go to the portal's own `/enquiries` page (message + form, `NoAccess`); an ended link goes to `/enquiries?ended=1`. Someone with a working link who opens `/enquiries` is sent back to their results.
 
+### 2026-12-23 — Only the emailed link opens results
+Owner: opening portal.quasarasoft.com went straight into a website because the link visit was remembered for 30 days in localStorage. Now the login and cached numbers live in sessionStorage (this tab only, `components/providers.jsx`); only language, theme and period stay in localStorage, and an old saved login there is ignored. New tab, window or browser start: /enquiries. Checked: link opens, reload and other pages in that tab work, new tab at / or at /<id>/results goes to /enquiries. An installed app (PWA) needs the link each time too.
+
 ## 7. PWA facts to keep in mind
 
 - Service worker runs **only in production** and only over **HTTPS** (localhost excepted). The site's real domain needs HTTPS for "install as app" to appear.

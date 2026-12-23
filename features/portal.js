@@ -54,7 +54,7 @@ export const { hydrate, toggleTheme, setPeriod, setSite, setOpenThread, signedIn
 const { gotMe, gotPage, gotThreads, failed, setLang } = slice.actions;
 export const makeStore = () => configureStore({ reducer: { portal: slice.reducer } });
 
-/** The part of the state kept in localStorage: the login, and the last numbers for when there is no internet. */
+/** The part of the state kept in this tab (sessionStorage): the login, and the last numbers for when there is no internet. Preferences also go to localStorage (components/providers.jsx). */
 export const persisted = ({ lang, theme, period, siteId, token, user, sites, pages }) =>
   ({ lang, theme, period, siteId, token, user, sites, pages: pages[siteId] ? { [siteId]: pages[siteId] } : {} });
 
