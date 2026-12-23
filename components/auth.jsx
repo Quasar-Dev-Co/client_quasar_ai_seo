@@ -117,6 +117,45 @@ export function Login() {
   );
 }
 
+/**
+ * For everyone who opens the portal without a link: there is nothing to see, but they can leave their
+ * details. The team gets them by email and under Enquiries in the main dashboard. `ended`: their link stopped working.
+ */
+export function NoAccess({ ended = false }) {
+  const { lang, token } = useSelector(s => s.portal), router = useRouter();
+  const t = (key, vars) => text(lang, key, vars);
+  const [sentTo, setSentTo] = useState("");
+  useEffect(() => { if (token && !ended) router.replace(nextPath()); }, [token, ended, router]);
+  const form = useForm(async body => {
+    try {
+      await request("/enquiries", { method: "POST", body: { ...body, lang } });
+      setSentTo(String(body.email).trim());
+    } catch (e) { return e.status === 429 ? t("enq.slow") : authError(t, e, "auth.email.bad"); }
+  });
+
+  if (sentTo) return <AuthCard title={t("enq.sent.title")} sub={t("enq.sent.body", { email: sentTo })} />;
+  return (
+    <AuthCard title={t(ended ? "open.bad.title" : "enq.title")} sub={t(ended ? "enq.ended.sub" : "enq.sub")}>
+      <form onSubmit={form.onSubmit}>
+        <div className="field"><label htmlFor="e-name">{t("enq.name")}</label>
+          <div className="auth-input"><Icon name="user" /><input id="e-name" name="name" autoComplete="name" maxLength={120} placeholder={t("enq.name.ph")} /></div>
+        </div>
+        <EmailField t={t} />
+        <div className="field"><label htmlFor="e-site">{t("enq.website")}</label>
+          <div className="auth-input"><Icon name="globe" /><input id="e-site" name="website" autoComplete="url" maxLength={255} placeholder={t("enq.website.ph")} /></div>
+        </div>
+        <div className="field"><label htmlFor="e-msg">{t("enq.message")}</label>
+          <textarea id="e-msg" name="message" rows={3} maxLength={2000} placeholder={t("enq.message.ph")} />
+        </div>
+        {/* Never seen by people; bots fill it in and are ignored. */}
+        <input className="hp" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+        <div className="form-err" role="alert">{form.error}</div>
+        <button className="btn primary" type="submit" disabled={form.busy}>{t(form.busy ? "auth.busy" : "enq.btn")} <Icon name="send" /></button>
+      </form>
+    </AuthCard>
+  );
+}
+
 const subscribeHash = cb => { window.addEventListener("hashchange", cb); return () => window.removeEventListener("hashchange", cb); };
 
 /** Opened from the link in the results email: no login. The secret is after the #, like the password links. */
@@ -131,7 +170,7 @@ export function OpenLink() {
   ), [token, dispatch, router]);
   useEffect(() => { if (token) open(); }, [token, open]);
 
-  if (token === "" || problem === "bad") return <AuthCard title={t("open.bad.title")} sub={t("open.bad.body")} />;
+  if (token === "" || problem === "bad") return <NoAccess ended />;
   if (problem) return <AuthCard title={t("open.title")} sub={t("err.offline")}><button type="button" className="btn primary" onClick={() => { setProblem(null); open(); }}>{t("load.retry")}</button></AuthCard>;
   return <AuthCard title={t("open.title")} sub={t("auth.busy")} />;
 }
@@ -149,7 +188,7 @@ export function SetPassword() {
       router.replace("/");
     } catch (e) { return authError(t, e, "auth.link.bad"); }
   });
-  if (token.length < 20) return <AuthCard title={t("auth.set.title")} sub={t("auth.link.bad")}><Link className="btn ghost sm" href="/login">{t("auth.back")}</Link></AuthCard>;
+  if (token.length < 20) return <AuthCard title={t("auth.set.title")} sub={t("auth.link.bad")}><Link className="btn ghost sm" href="/sign-in">{t("auth.back")}</Link></AuthCard>;
   return (
     <AuthCard title={t("auth.set.title")} sub={t("auth.set.sub", { n: MIN_PASSWORD })}>
       <form onSubmit={form.onSubmit}>

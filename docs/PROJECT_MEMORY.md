@@ -123,6 +123,9 @@ Owner: links must always carry the website's id from the database.
 ### 2026-12-22 — Lucide icons
 Owner: the icons looked bad; use Lucide like the main app. `components/icons.jsx` now maps every name to a Lucide icon, so no page changed. Checked: every page uses only Lucide icons, none empty or broken, phone size fits.
 
+### 2026-12-23 — No sign-in for visitors: enquiries
+Owner: someone without a link must not see a login, only that there is nothing for them, with a way to leave their email; it goes to our mailbox and to an Enquiries section in the main dashboard. `/login` now shows `NoAccess` (`components/auth.jsx`): name, email, website, message, plus a hidden bot field. An ended link (`/open`) shows the same form. Password sign-in for the team moved to `/sign-in`, linked from nowhere. Backend: `POST /api/portal/enquiries` (`portal.enquiries.ts`). Checked: form saves, thank-you page, deleted link ends the session right away, `/sign-in` still works.
+
 ## 7. PWA facts to keep in mind
 
 - Service worker runs **only in production** and only over **HTTPS** (localhost excepted). The site's real domain needs HTTPS for "install as app" to appear.
