@@ -347,7 +347,23 @@
     "pitch.content": "Content en verbeteringen",
     "pitch.content.sub": "Wat er online staat, wat gepland is en wat we hebben verbeterd.",
     "pitch.contact": "Direct contact",
-    "pitch.contact.sub": "Stel een vraag of keur een artikel goed."
+    "pitch.contact.sub": "Stel een vraag of keur een artikel goed.",
+    "chat.typing.team": "Het QuasarAISEO-team typt…",
+    "chat.typing.client": "{name} typt…",
+    "chat.seen": "Gelezen",
+    "chat.new": "Nieuw",
+    "chat.newFromTeam": "Nieuw bericht van het QuasarAISEO-team",
+    "chat.newFromClient": "Nieuw bericht van {name}",
+    "push.title": "Krijg een melding als wij antwoorden",
+    "push.body": "Ook als het portaal dicht is, op deze telefoon of computer.",
+    "push.btn": "Meldingen aanzetten",
+    "push.on": "Meldingen staan aan op dit apparaat.",
+    "push.offBtn": "Uitzetten",
+    "push.denied": "Meldingen zijn geblokkeerd. Sta ze toe in de instellingen van uw browser of telefoon en probeer het opnieuw.",
+    "push.ios": "Op iPhone en iPad krijgt u meldingen zodra u het portaal als app op uw beginscherm zet.",
+    "push.failed": "Meldingen aanzetten lukte niet. Probeer het later opnieuw.",
+    "push.turnedOn": "Meldingen staan aan",
+    "push.turnedOff": "Meldingen staan uit"
   },
   "en": {
     "app.name": "Visibility",
@@ -697,6 +713,22 @@
     "pitch.content": "Content and improvements",
     "pitch.content.sub": "What is online, what is planned and what we improved.",
     "pitch.contact": "Direct contact",
-    "pitch.contact.sub": "Ask a question or approve an article."
+    "pitch.contact.sub": "Ask a question or approve an article.",
+    "chat.typing.team": "The QuasarAISEO team is typing…",
+    "chat.typing.client": "{name} is typing…",
+    "chat.seen": "Seen",
+    "chat.new": "New",
+    "chat.newFromTeam": "New message from the QuasarAISEO team",
+    "chat.newFromClient": "New message from {name}",
+    "push.title": "Get a notification when we answer",
+    "push.body": "Even when the portal is closed, on this phone or computer.",
+    "push.btn": "Turn on notifications",
+    "push.on": "Notifications are on for this device.",
+    "push.offBtn": "Turn off",
+    "push.denied": "Notifications are blocked. Allow them in your browser or phone settings and try again.",
+    "push.ios": "On iPhone and iPad you get notifications once the portal is on your Home Screen as an app.",
+    "push.failed": "Could not turn on notifications. Please try again later.",
+    "push.turnedOn": "Notifications are on",
+    "push.turnedOff": "Notifications are off"
   }
 }

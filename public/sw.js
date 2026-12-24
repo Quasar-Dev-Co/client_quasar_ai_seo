@@ -70,3 +70,34 @@ self.addEventListener("fetch", event => {
   if (url.searchParams.has("_rsc") || request.headers.get("RSC")) return;
   if (isStatic(url.pathname)) event.respondWith(cacheFirst(request));
 });
+
+/* ---------- push notifications (live chat) ----------
+ * The backend sends { title, body, tag, url, open }: url is the page of the message, open is the
+ * customer's own link to it (a browser tab keeps no login, so a new window signs in with it). */
+self.addEventListener("push", event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data && event.data.text() }; }
+  event.waitUntil(self.registration.showNotification(data.title || "QuasarAISEO", {
+    body: data.body || "",
+    tag: data.tag,
+    renotify: !!data.tag,
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    data: { url: data.url || "/", open: data.open },
+  }));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const { url = "/", open } = event.notification.data || {};
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const win = windows.find(w => new URL(w.url).origin === self.location.origin);
+    if (win) {
+      await win.focus();
+      win.postMessage({ type: "open", url, open });
+      return;
+    }
+    await self.clients.openWindow(open || url);
+  })());
+});

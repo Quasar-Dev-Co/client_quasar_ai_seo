@@ -109,3 +109,14 @@ export const addThread = (siteId, thread) => async dispatch => {
 };
 export const reply = (siteId, id, text) => threads(siteId, `/${id}/messages`, "POST", { text });
 export const setStatus = (siteId, id, status) => threads(siteId, `/${id}`, "PATCH", { status });
+
+// ─── Live chat ───
+
+/** The questions again, after a live update (lib/realtime.js). */
+export const refreshThreads = siteId => async dispatch => {
+  const { threads } = await dispatch(call(`/sites/${siteId}/threads`));
+  dispatch(gotThreads({ siteId, threads }));
+  return threads;
+};
+/** This person has read the question: the other side sees "Seen". */
+export const markRead = (siteId, id) => dispatch => dispatch(call(`/sites/${siteId}/threads/${id}/read`, { method: "POST" })).catch(() => {});

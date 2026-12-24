@@ -385,6 +385,23 @@ a.ext .icon { width: 13px; height: 13px; margin-left: 5px; vertical-align: -1px;
 .reply textarea { flex: 1; min-width: 0; min-height: 44px; resize: none; }
 .thread-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
 .linked-note { padding: 8px 12px; border-radius: 8px; background: var(--hover); font-size: 13px; }
+/* Live chat */
+.thread-h .new-dot { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: var(--brand-tint); color: var(--brand-text); font-size: 11px; font-weight: 600; vertical-align: 2px; }
+.seen { align-self: flex-end; display: flex; align-items: center; gap: 4px; margin-top: -8px; font-size: 12px; color: var(--faint); }
+.seen .icon { width: 13px; height: 13px; }
+.typing { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.typing .dots { display: inline-flex; gap: 3px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.typing .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--faint); animation: typing-dot 1.2s infinite ease-in-out; }
+.typing .dots i:nth-child(2) { animation-delay: .15s; }
+.typing .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes typing-dot { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .typing .dots i { animation: none; } }
+.push-card { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.push-card .push-ic { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--brand-tint); color: var(--brand-text); }
+.push-card .push-text { flex: 1; min-width: 0; }
+.push-card .push-text p { margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+.push-note { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 13.5px; color: var(--muted); }
+.push-note .icon { width: 16px; height: 16px; color: var(--brand-text); }
 
 /* websites */
 .site-card { display: flex; flex-direction: column; gap: 16px; text-align: left; transition: background .15s; }
@@ -588,6 +605,8 @@ html.dark .toast { background: #314158; }
   .crow .body { flex-basis: 60%; }
   .clist-plain .crow .body { flex-basis: 100%; }
   .msg { max-width: 94%; }
+  .push-card { flex-wrap: wrap; }
+  .push-card .btn { width: 100%; }
   .thread-b { padding: 16px; }
   .big-btn { width: 100%; min-height: 44px; }
   .overlay { padding: 0; place-items: end stretch; }

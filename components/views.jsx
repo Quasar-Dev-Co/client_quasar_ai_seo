@@ -1,11 +1,12 @@
 "use client";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
 import { cn } from "@/lib/utils";
 import { daysAgo, domainOf, initials, inWindow, localeOf, periods } from "@/lib/data";
-import { approve, addThread, load, reply, setStatus, setSite, setOpenThread } from "@/features/portal";
+import { approve, addThread, load, markRead, reply, setStatus, setSite, setOpenThread } from "@/features/portal";
+import { PushCard } from "@/components/notify";
 import { Icon } from "@/components/icons";
 import { ComboChart } from "@/components/chart";
 import { pagePath } from "@/lib/paths";
@@ -392,10 +393,21 @@ export function Improvements(c) {
 
 /* ---------- Questions ---------- */
 const TYPE_IC = { update: "pencil", question: "help", comment: "chat" };
+const useVisible = () => useSyncExternalStore(
+  on => { document.addEventListener("visibilitychange", on); return () => document.removeEventListener("visibilitychange", on); },
+  () => document.visibilityState === "visible", () => true);
 function Thread({ c, x }) {
-  const { site, t, fd, dispatch, state, toast } = c;
+  const { site, t, fd, dispatch, state, toast, myRole, typing, sendTyping } = c;
   const [draft, setDraft] = useState(""), [busy, setBusy] = useState(false);
   const open = state.openThread === x.id, lm = x.messages.at(-1);
+  const visible = useVisible(), endRef = useRef(null);
+  // Read while open and on screen: the other side sees "Seen".
+  useEffect(() => { if (open && visible && lm) dispatch(markRead(site.id, x.id)); }, [open, visible, lm?.id, site.id, x.id, dispatch]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [open, x.messages.length]);
+  const myRead = myRole === "team" ? x.seenByTeam : x.seenByClient, theirRead = myRole === "team" ? x.seenByClient : x.seenByTeam;
+  const unread = lm && lm.from !== myRole && (!myRead || myRead < lm.at);
+  const seen = lm && lm.from === myRole && theirRead && theirRead >= lm.at;
+  const otherTyping = typing?.threadId === x.id && typing.from !== myRole;
   const run = async (action, done) => {
     if (busy) return;
     setBusy(true);
@@ -411,7 +423,7 @@ function Thread({ c, x }) {
     <div className={cn("thread", open && "open-x")}>
       <button className="thread-h" aria-expanded={open} onClick={() => dispatch(setOpenThread(open ? null : x.id))}>
         <div className="ic"><Icon name={TYPE_IC[x.type] || "chat"} /></div>
-        <div className="body"><div className="t">{x.title}</div><div className="s">{lm?.text}</div></div>
+        <div className="body"><div className="t">{x.title}{unread && <span className="new-dot">{t("chat.new")}</span>}</div><div className="s">{lm?.text}</div></div>
         <Badge c={c} s={x.status} />
       </button>
       <div className="thread-b">
@@ -425,9 +437,12 @@ function Thread({ c, x }) {
               <div><div className="who">{who(m)} · {fd(m.at, { day: "numeric", month: "short" })}</div><div className="bubble">{m.text}</div></div>
             </div>
           ))}
+          {seen && <div className="seen"><Icon name="check" /> {t("chat.seen")}</div>}
+          {otherTyping && <div className="typing" role="status"><span className="dots"><i /><i /><i /></span> {typing.from === "team" ? t("chat.typing.team") : t("chat.typing.client", { name: typing.name })}</div>}
+          <div ref={endRef} />
         </div>
         <form className="reply" onSubmit={send}>
-          <textarea rows={1} value={draft} onChange={e => setDraft(e.target.value)} placeholder={t("com.replyPh")} aria-label={t("com.replyPh")}
+          <textarea rows={1} value={draft} onChange={e => { setDraft(e.target.value); if (e.target.value) sendTyping(x.id); }} placeholder={t("com.replyPh")} aria-label={t("com.replyPh")}
             onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form.requestSubmit(); } }} />
           <button className="btn primary" type="submit" disabled={busy} aria-label={t("btn.send")}><Icon name="send" /></button>
         </form>
@@ -441,11 +456,17 @@ function Thread({ c, x }) {
   );
 }
 export function Questions(c) {
-  const { site, t, openRequest } = c;
+  const { site, t, openRequest, isTeam, dispatch, toast } = c;
+  // Opened from a notification or an email: show that question.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("thread");
+    if (id && site.threads.some(x => x.id === id)) dispatch(setOpenThread(id));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const last = x => x.messages.at(-1)?.at ?? "";
   const list = site.threads.slice().sort((a, b) => (a.status === "done") - (b.status === "done") || last(b).localeCompare(last(a)));
   return (
     <>
+      {!isTeam && <PushCard t={t} dispatch={dispatch} toast={toast} />}
       <button className="btn primary big-btn" onClick={() => openRequest({})}><Icon name="plus" /> {t("com.new")}</button>
       {list.length ? <div className="threads mt">{list.map(x => <Thread key={x.id} c={c} x={x} />)}</div> : <div className="card empty mt">{t("com.empty")}</div>}
     </>

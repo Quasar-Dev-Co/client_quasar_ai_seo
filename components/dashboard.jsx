@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { cn } from "@/lib/utils";
 import { text, localized, display, dateLabel, domainOf, getStats, initials } from "@/lib/data";
-import { byLink, call, changeLang, load, setPeriod, setSite, signedIn, signedOut, toggleTheme } from "@/features/portal";
+import { byLink, call, changeLang, load, refreshThreads, setPeriod, setSite, signedIn, signedOut, toggleTheme } from "@/features/portal";
+import { useLiveQuestions } from "@/lib/realtime";
 import { authError, MIN_PASSWORD } from "@/components/auth";
 import { FormModal } from "@/components/form-modal";
 import { Icon } from "@/components/icons";
@@ -64,6 +65,34 @@ export function Dashboard({ section, siteKey }) {
     return () => { document.removeEventListener("click", onClick); document.removeEventListener("keydown", onKey); window.removeEventListener("resize", onResize); };
   }, []);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  // Live questions: fetch them again when one changes, and say so when the other side wrote.
+  const myRole = isTeam ? "team" : "client";
+  const live = useRef({});
+  useEffect(() => { live.current = { siteId, section, t, myRole, openThread: state.openThread, token }; });
+  const onThread = useCallback(event => {
+    const { siteId: current, section: page, t: tr, myRole: me, openThread } = live.current;
+    if (!current || (event.kind !== "reconnect" && event.siteId !== current)) return;
+    dispatch(refreshThreads(current)).then(threads => {
+      if (event.kind !== "message" && event.kind !== "new") return;
+      const last = threads.find(x => x.id === event.threadId)?.messages.at(-1);
+      if (!last || last.from === me) return;
+      if (page !== "comments" || openThread !== event.threadId || document.hidden) {
+        toast(last.from === "team" ? tr("chat.newFromTeam") : tr("chat.newFromClient", { name: last.name }));
+      }
+    }).catch(() => {});
+  }, [dispatch, toast]);
+  const { typing, sendTyping } = useLiveQuestions(token, onThread);
+  // A tap on a notification while the portal is open: go to that message.
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return undefined;
+    const onMessage = e => {
+      if (e.data?.type !== "open") return;
+      if (live.current.token) router.push(e.data.url); else window.location.href = e.data.open || e.data.url;
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onMessage);
+  }, [router]);
   useEffect(() => { registerServiceWorker(); }, []);
   // Only for people who are signed in; the Team page only for the team.
   useEffect(() => {
@@ -95,6 +124,7 @@ export function Dashboard({ section, siteKey }) {
     state, site, sites, isTeam, lang, period, dispatch, router, hour,
     t, l: v => localized(lang, v), nf: (v, d) => display(lang, v, d), fd: (v, o) => dateLabel(lang, v, o), fm: v => dateLabel(lang, v, { month: "long", year: "numeric" }),
     stats: site && getStats(site, period), openRequest: setRequest, toast, help, setHelp,
+    myRole, typing, sendTyping,
   };
 
   const changePassword = async ({ current, password, again }) => {

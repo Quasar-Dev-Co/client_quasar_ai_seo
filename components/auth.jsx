@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { cn, isInstalledApp } from "@/lib/utils";
 import { request } from "@/lib/api";
 import { text } from "@/lib/data";
-import { NO_ACCESS_URL, nextPath } from "@/lib/paths";
+import { NO_ACCESS_URL, SITE_PAGES, isUid, nextPath, pagePath } from "@/lib/paths";
 import { changeLang, signedIn, toggleTheme } from "@/features/portal";
 import { Icon } from "@/components/icons";
 
@@ -149,13 +149,20 @@ export function NoAccess() {
 const subscribeHash = cb => { window.addEventListener("hashchange", cb); return () => window.removeEventListener("hashchange", cb); };
 
 /** Opened from the link in the results email: no login. The secret is after the #, like the password links. */
+/** Where a link goes: /open?to=comments&thread=<id> (from an email or notification) opens that page; otherwise the start page. */
+function target(user) {
+  const q = new URLSearchParams(window.location.search), to = q.get("to"), thread = q.get("thread");
+  if (!user?.siteId || !SITE_PAGES.includes(to)) return "/";
+  return pagePath(user.siteId, to) + (to === "comments" && isUid(thread) ? `?thread=${thread}` : "");
+}
+
 export function OpenLink() {
   const { lang } = useSelector(s => s.portal), dispatch = useDispatch(), router = useRouter();
   const t = key => text(lang, key);
   const token = useSyncExternalStore(subscribeHash, () => window.location.hash.slice(1), () => null);
   const [problem, setProblem] = useState(null); // "bad": the link has ended, "offline": try again
   const open = useCallback(() => request("/auth/open", { method: "POST", body: { token } }).then(
-    login => { dispatch(signedIn(login)); router.replace("/"); },
+    login => { dispatch(signedIn(login)); router.replace(target(login.user)); },
     e => setProblem(e.status === 400 ? "bad" : "offline"),
   ), [token, dispatch, router]);
   useEffect(() => { if (token) open(); }, [token, open]);
