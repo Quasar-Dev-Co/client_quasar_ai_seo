@@ -136,6 +136,10 @@ Owner: opening portal.quasarasoft.com went straight into a website because the l
 ### 2026-12-23 — Install as an app on every device
 Owner: a perfect PWA for desktop, Mac, iPhone and Android. Link customers now see "Install as app" too (it was hidden for them). Install help per device: Chrome/Edge/Android use the browser prompt; iPhone/iPad (Safari and Chrome), Mac Safari, Android Firefox and desktop Firefox get steps (`components/pwa.jsx`, `install.*` texts). The installed app keeps the link visit in localStorage under `quasar-portal-v2-app` (`lib/utils.js` APP_KEY, read only when `isInstalledApp()`), so it opens the results without the email each time; browser tabs never read it, so they still need the link. On Chrome/Edge/Android the visit is handed to the app at install. iPhone and Mac Safari keep app storage apart, so there the app shows "Open your results" with a box to paste the email link once (`NoAccess` in `components/auth.jsx`). When the link ends, the app forgets it and shows /enquiries. Manifest: `launch_handler` navigate-existing, so an email link opens in the open app window. The service worker caches /enquiries and /open (not /login, which is gone). Checked: install button for a link customer, simulated install hands the visit over, a browser tab still goes to /enquiries, app mode shows the paste box, a wrong link is refused, the real link opens the results.
 
+### 2026-12-26 — AI answer checks and approval
+- Results → AI answers also shows the questions the team asked AI platforms (`site.geo`): mention rate, per platform, latest checks. It stands next to the monthly report's figures, and the "nothing yet" text shows only when there is neither.
+- These checks (table `GeoResult`) and technical fixes can be added by an AI app through the backend's MCP server. They are drafts until someone approves them under Client approvals in the main dashboard; the portal API returns approved ones only.
+
 ## 7. PWA facts to keep in mind
 
 - Service worker runs **only in production** and only over **HTTPS** (localhost excepted). The site's real domain needs HTTPS for "install as app" to appear.
@@ -147,7 +151,7 @@ Owner: a perfect PWA for desktop, Mac, iPhone and Android. Link customers now se
 
 Tables in the main app's database, defined in `portal.tables.ts` of the backend. Texts for clients are `{"nl": "...", "en": "..."}`.
 - `PortalSite` (links a website to its WordPress site, Search Console and Analytics property), `PortalUser`, `PortalMember` (which client sees which website).
-- `PortalReport` (PDF + AI figures), `PortalFix`, `PortalGoal`, `PortalContent` (planned articles with approval), `PortalThread` + `PortalMessage`, `PortalCache`.
+- `PortalReport` (PDF + AI figures), `PortalFix` (with `approval`, and `pending` for a change that waits), `GeoResult` (AI answer checks, with `approval`), `PortalGoal`, `PortalContent` (planned articles with approval), `PortalThread` + `PortalMessage`, `PortalCache`.
 - The older separate database `client_quasar_ai_seo` (`db/schema.sql`) is empty and unused.
 
 ## 9. Rules for agents working here

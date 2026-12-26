@@ -115,6 +115,49 @@ export function Overview(c) {
   );
 }
 
+const AI_NAMES = { chatgpt: "ChatGPT", google_ai: "Google AI", perplexity: "Perplexity", gemini: "Gemini" };
+
+/** Questions the team asked AI platforms: how often the client was named, and the latest checks. */
+function AiChecks({ c }) {
+  const { site, t, nf, fd, period } = c, geo = site.geo, now = geo.periods[period];
+  const nameOf = p => AI_NAMES[p] ?? t("geo.other");
+  return (
+    <div className="card mt">
+      <CardH title={t("geo.title")} sub={t("geo.sub", { name: site.name })} />
+      {now.checks === 0 && <p className="foot-note">{t("geo.none")}</p>}
+      <div>
+        {now.platforms.map(p => (
+          <div key={p.platform} className="topic">
+            <span className="tn">{nameOf(p.platform)}</span>
+            <span className="tc"><span>{t("geo.of", { n: nf(p.mentions), total: nf(p.checks) })}</span><b>{percent(nf, p.rate)}</b></span>
+          </div>
+        ))}
+      </div>
+      <h3 className="sec-h">{t("geo.latest")}</h3>
+      <div className="table-wrap">
+        <table className="tbl">
+          <thead><tr><th>{t("geo.col.q")}</th><th>{t("geo.col.ai")}</th><th>{t("geo.col.res")}</th><th className="num hide-s">{t("geo.col.date")}</th></tr></thead>
+          <tbody>
+            {geo.latest.map(x => (
+              <tr key={x.id}>
+                <td className="q">
+                  {x.query}
+                  {x.excerpt && <div className="foot-note">{x.excerpt}</div>}
+                  {x.citedUrl && /^https?:\/\//i.test(x.citedUrl) && <div className="foot-note"><ExtLink c={c} url={x.citedUrl}>{t("geo.page")}</ExtLink></div>}
+                </td>
+                <td>{nameOf(x.platform)}</td>
+                <td><span className={"pill mini " + (x.mentioned ? "yes" : "no")}><Icon name={x.mentioned ? "check" : "clock"} />{t(x.mentioned ? "ai.leg.yes" : "ai.leg.no")}{x.position ? `, ${t("geo.place", { n: x.position })}` : ""}</span></td>
+                <td className="num hide-s">{fd(x.at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+const percent = (nf, n) => nf(n, Number.isInteger(n) ? 0 : 1) + "%";
+
 /* ---------- Results ---------- */
 export function Results(c) {
   const [tab, setTab] = useState("google");
@@ -197,6 +240,7 @@ export function Results(c) {
 
   /* AI (GEO) tab */
   const ai = site.ai, gpt = k.chatgpt, aiPages = ai?.pages ?? [], home = aiPages[0], goal = site.goals.ai;
+  const geo = site.geo, checked = geo?.periods[period];
   const aiWeeks = inWindow(ai?.weekly ?? [], period), reportDate = ai && fd(ai.date);
   const cell = (label, r) => {
     const st = !r ? "none" : r[0] === "no" ? "no" : "yes";
@@ -208,8 +252,9 @@ export function Results(c) {
       <div className="card mt" style={{ position: "relative" }}>
         <CardH title={t("ai.title")} />
         <p className="intro">{t("ai.intro")}</p>
-        <div className="mini-stats three">
-          <div><span className="kpi-label"><Icon name="sparkles" /> {t("kpi.ai")} <HelpBtn c={c} id="ai-k" text={t("kpi.ai.help")}/></span><b>{nf(k.ai)}</b><Delta c={c} now={k.ai} prev={k.aiPrev} /></div>
+        <div className={"mini-stats" + (geo && ai ? "" : " three")}>
+          {checked && <div><span className="kpi-label"><Icon name="target" /> {t("geo.rate")} <HelpBtn c={c} id="geo-r" text={t("geo.rate.help")}/></span><b>{checked.checks ? percent(nf, checked.rate) : "—"}</b><span className="foot-note">{t("geo.of", { n: nf(checked.mentions), total: nf(checked.checks) })}</span></div>}
+          {(ai || !geo) && <div><span className="kpi-label"><Icon name="sparkles" /> {t("kpi.ai")} <HelpBtn c={c} id="ai-k" text={t("kpi.ai.help")}/></span><b>{nf(k.ai)}</b><Delta c={c} now={k.ai} prev={k.aiPrev} /></div>}
           {gpt && <div><span className="kpi-label"><Icon name="chat" /> {t("ai.k.gpt")} <HelpBtn c={c} id="ai-gpt" text={t("ai.k.gpt.help")}/></span><b>{nf(gpt.now)}</b><Delta c={c} now={gpt.now} prev={gpt.prev} /></div>}
           {home && <div><span className="kpi-label"><Icon name="home" /> {t("ai.k.home")} <HelpBtn c={c} id="ai-home" text={t("ai.k.home.help")}/></span><b>{nf(home.now)}</b><Delta c={c} now={home.now} prev={home.prev} /></div>}
         </div>
@@ -219,9 +264,10 @@ export function Results(c) {
             bars={aiWeeks.map(w => w.value)} barLabel={t("series.ai")} barColor="--chart-ai" />
           <p className="foot-note">{t("ai.chart.sub", { date: reportDate })}</p>
         </>}
-        {!ai && <p className="foot-note">{t("ai.none")}</p>}
-        <HelpPop c={c} ids={["ai-k", "ai-gpt", "ai-home"]} />
+        {!ai && !geo && <p className="foot-note">{t("ai.none")}</p>}
+        <HelpPop c={c} ids={["geo-r", "ai-k", "ai-gpt", "ai-home"]} />
       </div>
+      {geo && <AiChecks c={c} />}
       {ai?.checks?.length > 0 && (
         <div className="card mt">
           <CardH title={t("ai.check", { name: site.name })} sub={t("ai.check.sub")} />
