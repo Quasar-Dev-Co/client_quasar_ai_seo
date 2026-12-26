@@ -328,6 +328,14 @@ a.ext .icon { width: 13px; height: 13px; margin-left: 5px; vertical-align: -1px;
 .tn { font-size: 14px; font-weight: 500; color: var(--ink); }
 .tc { display: flex; gap: 6px; }
 .speed-card p { margin: 0; font-size: 14px; color: var(--muted); }
+.speed-card p.foot-note { margin-top: 14px; font-size: 12.5px; color: var(--faint); }
+.speed-card .speed-score { margin-right: 4px; font-size: 28px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
+.speed-card .tn { display: inline-flex; align-items: center; gap: 8px; }
+.speed-card .tn .icon { width: 15px; height: 15px; color: var(--brand-text); }
+.speed-card .tc { align-items: center; gap: 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.speed-good { background: var(--green-tint); color: var(--green); }
+.speed-ok { background: var(--amber-tint); color: var(--amber); }
+.speed-bad { background: var(--red-tint); color: var(--red); }
 .speed-steps { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 13px; }
 .speed-steps span { display: inline-flex; align-items: center; gap: 6px; }
 .speed-steps .icon { width: 15px; height: 15px; color: var(--brand-text); }

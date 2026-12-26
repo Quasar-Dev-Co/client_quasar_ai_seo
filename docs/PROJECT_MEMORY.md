@@ -140,6 +140,9 @@ Owner: a perfect PWA for desktop, Mac, iPhone and Android. Link customers now se
 - Results → AI answers also shows the questions the team asked AI platforms (`site.geo`): mention rate, per platform, latest checks. It stands next to the monthly report's figures, and the "nothing yet" text shows only when there is neither.
 - These checks (table `GeoResult`) and technical fixes can be added by an AI app through the backend's MCP server. They are drafts until someone approves them under Client approvals in the main dashboard; the portal API returns approved ones only.
 
+### 2026-12-26 — Website speed on Improvements
+- The speed card shows the newest approved Google PageSpeed test (`site.speed`, table `PortalSpeed`) and the score before it; without a test it says "Not measured yet". Tests are started by an AI app through MCP (`measure_speed`) and approved in the main dashboard.
+
 ## 7. PWA facts to keep in mind
 
 - Service worker runs **only in production** and only over **HTTPS** (localhost excepted). The site's real domain needs HTTPS for "install as app" to appear.
@@ -171,7 +174,7 @@ Tables in the main app's database, defined in `portal.tables.ts` of the backend.
 - [x] Backend, login, per-client access, data import (2026-12-21).
 - [x] Live (2026-12-22): https://portal.quasarasoft.com on Vercel (`NEXT_PUBLIC_API_URL=https://api.seo.quasarasoft.com`), backend on the VPS with `PORTAL_URL` set, Client links page live in the main dashboard.
 - [ ] Optional: `PORTAL_TEAM_EMAIL` on the backend, for an email on every new question.
-- [ ] Speed card on "Verbeteringen" is still an announcement; measuring needs a Google PageSpeed key.
+- [ ] Speed tests need a free Google PageSpeed key (`GOOGLE_PAGESPEED_API_KEY`) in the backend's `.env` on the server.
 - [ ] A 1024×1024 logo for sharper app icons.
 
 ## How to keep this memory

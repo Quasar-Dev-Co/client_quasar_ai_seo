@@ -372,6 +372,38 @@ export function Content(c) {
 }
 
 /* ---------- Improvements ---------- */
+/** Google's own limits for "good" and "needs improvement". */
+const speedLevel = (value, good, ok) => (value <= good ? "good" : value <= ok ? "ok" : "bad");
+function SpeedCard({ c }) {
+  const { site, t, nf, fd } = c, now = site.speed?.now, prev = site.speed?.previous;
+  if (!now) return (
+    <div className="card speed-card">
+      <CardH title={t("fix.speed")} right={<span className="badge open">{t("fix.speed.badge")}</span>} />
+      <p>{t("fix.speed.body")}</p>
+      <div className="speed-steps"><span><Icon name="clock" /> {t("fix.speed.1")}</span><span><Icon name="target" /> {t("fix.speed.2")}</span><span><Icon name="eye" /> {t("fix.speed.3")}</span></div>
+    </div>
+  );
+  const parts = [
+    ["clock", "fix.speed.1", nf(now.lcpMs / 1000, 1) + " s", speedLevel(now.lcpMs, 2500, 4000)],
+    ["target", "fix.speed.2", nf(now.tbtMs) + " ms", speedLevel(now.tbtMs, 200, 600)],
+    ["eye", "fix.speed.3", nf(now.cls, 2), speedLevel(now.cls, .1, .25)],
+  ];
+  const level = speedLevel(100 - now.score, 10, 50);
+  const mark = (lv, shift) => <span className={"pill mini speed-" + lv}>{t("fix.speed." + lv + (shift && lv === "bad" ? "Shift" : ""))}</span>;
+  return (
+    <div className="card speed-card">
+      <CardH title={t("fix.speed")} right={mark(level)} />
+      <p><b className="speed-score">{nf(now.score)}</b> {t("fix.speed.of")}</p>
+      <div>
+        {parts.map(([ic, key, value, lv]) => (
+          <div key={key} className="topic"><span className="tn"><Icon name={ic} /> {t(key)}</span><span className="tc"><b>{value}</b>{mark(lv, ic === "eye")}</span></div>
+        ))}
+      </div>
+      <p className="foot-note">{t("fix.speed.by", { date: fd(now.at) })}{prev && <><br />{t("fix.speed.prev", { n: nf(prev.score), date: fd(prev.at) })}</>}</p>
+    </div>
+  );
+}
+
 export function Improvements(c) {
   const { site, t, l, fd, fm, openRequest } = c, fixes = site.fixes;
   const [open, setOpen] = useState(null);
@@ -425,11 +457,7 @@ export function Improvements(c) {
             }) : <div className="empty-s">{t("fix.empty")}</div>}
           </div>
         </div>
-        <div className="card speed-card">
-          <CardH title={t("fix.speed")} right={<span className="badge open">{t("fix.speed.badge")}</span>} />
-          <p>{t("fix.speed.body")}</p>
-          <div className="speed-steps"><span><Icon name="clock" /> {t("fix.speed.1")}</span><span><Icon name="target" /> {t("fix.speed.2")}</span><span><Icon name="eye" /> {t("fix.speed.3")}</span></div>
-        </div>
+        <SpeedCard c={c} />
       </div>
       {busy.length > 0 && <><h2 className="sec-h">{t("fix.busy")}</h2><div className="fixes">{busy.map(item)}</div></>}
       {done.length > 0 && <><h2 className="sec-h">{t("fix.done")}</h2><div className="fixes">{done.map(item)}</div></>}
